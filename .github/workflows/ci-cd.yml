@@ -34,15 +34,14 @@ jobs:
       - name: Smoke test container
         run: |
           podman run -d --name smoke -p 8080:8080 $LOCAL_IMAGE
-          sleep 3
-          curl -f http://localhost:8080/health
-          podman rm -f smoke
+          trap 'podman rm -f smoke || true' EXIT
+          curl --retry 15 --retry-all-errors --retry-delay 2 --connect-timeout 3 --max-time 5 -fsS http://localhost:8080/health
 
       - name: Simpan image sebagai arsip
         run: podman save -o image.tar $LOCAL_IMAGE
 
       - name: Scan kerentanan (Trivy)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           input: image.tar
           severity: CRITICAL,HIGH
