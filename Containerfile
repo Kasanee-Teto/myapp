@@ -2,9 +2,9 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
-# curl dipakai untuk health check
+# curl dipakai untuk health check, libzstd1 untuk perbaikan CVE Trivy
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends curl \
+    && apt-get install -y --no-install-recommends curl libzstd1 \
     && rm -rf /var/lib/apt/lists/*
 
 # Salin requirements dulu agar layer cache efisien
